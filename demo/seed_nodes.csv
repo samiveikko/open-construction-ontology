@@ -1,0 +1,20 @@
+id,type,label
+P1,Project,Project Alpha
+PH1,Phase,Foundation
+PH2,Phase,Superstructure
+TT_REBAR,TaskType,Rebar (code=REBAR)
+TT_FORMWORK,TaskType,Formwork (code=FORMWORK)
+TT_CONC_POUR,TaskType,Concrete Pour (code=CONC_POUR)
+TT_CONC_CURING,TaskType,Concrete Curing (code=CONC_CURING)
+T1,Task,Rebar S3
+T2,Task,Formwork S3
+T3,Task,Concrete Pour S3
+T4,Task,Curing S3
+A_S3,Area,Section S3
+R_CREW_REBAR,Resource,Crew Rebar
+R_CREW_FORM,Resource,Crew Formwork
+R_PUMP,Resource,Concrete Pump
+RK1,Risk,Safety risk (wet surface)
+RK2,Risk,Schedule risk (pump availability)
+D1,DelayEvent,Pump breakdown 2025-09-30
+W1,Weather,Rain 2025-09-30

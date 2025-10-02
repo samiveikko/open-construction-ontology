@@ -1,0 +1,129 @@
+domain: Construction
+version: 0.3.0
+goals: [explainable, anti-bloat, auditable, schedule-aware]
+layers: [Ontology, Concept, Type, Instance, Event]
+node_types:
+  - name: Project
+    description: Construction project container
+    attributes:
+      - {name: project_id, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+      - {name: start_date, dtype: datetime, required: false}
+      - {name: end_date, dtype: datetime, required: false}
+  - name: Phase
+    description: High-level phase of a project
+    attributes:
+      - {name: phase_id, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+  - name: TaskType
+    description: Template for tasks (ontology rule anchor)
+    attributes:
+      - {name: code, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+      - {name: default_duration_days, dtype: float, required: false}
+  - name: Task
+    description: Planned or actual work unit
+    attributes:
+      - {name: task_id, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+      - {name: status, dtype: string, required: false}
+      - {name: planned_start, dtype: datetime, required: false}
+      - {name: planned_end, dtype: datetime, required: false}
+      - {name: actual_start, dtype: datetime, required: false}
+      - {name: actual_end, dtype: datetime, required: false}
+  - name: Resource
+    description: Crew, equipment or material
+    attributes:
+      - {name: resource_id, dtype: string, required: true}
+      - {name: type, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+  - name: Area
+    description: Physical location (zone/section/floor)
+    attributes:
+      - {name: area_id, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+  - name: Risk
+    description: Risk item (safety, quality, schedule)
+    attributes:
+      - {name: risk_id, dtype: string, required: true}
+      - {name: category, dtype: string, required: true}
+      - {name: severity, dtype: int, required: false}
+  - name: DelayEvent
+    description: Timestamped event affecting schedule
+    attributes:
+      - {name: event_id, dtype: string, required: true}
+      - {name: ts, dtype: datetime, required: true}
+      - {name: cause, dtype: string, required: false}
+  - name: Weather
+    description: External factor (bucketed by day)
+    attributes:
+      - {name: date, dtype: datetime, required: true}
+      - {name: site, dtype: string, required: false}
+      - {name: condition, dtype: string, required: false}
+  - name: WorkArea
+    description: Fine-grained work zone (subset of Area)
+    attributes:
+      - {name: workarea_id, dtype: string, required: true}
+      - {name: name, dtype: string, required: true}
+      - {name: parent_area_id, dtype: string, required: false}   # optional pointer to Area
+  - name: PresenceEvent
+    description: On-site presence ping (gate/badge/anchor)
+    attributes:
+      - {name: event_id, dtype: string, required: true}
+      - {name: ts, dtype: datetime, required: true}
+      - {name: source, dtype: string, required: false}  # badge|uwb|ble|manual
+  - name: ZoneEvent
+    description: Enter/Exit event for a WorkArea
+    attributes:
+      - {name: event_id, dtype: string, required: true}
+      - {name: ts, dtype: datetime, required: true}
+      - {name: kind, dtype: string, required: true}     # enter|exit
+      - {name: confidence, dtype: float, required: false}
+  - name: DwellMeasurement
+    description: Aggregated time-in-zone for a resource (bucketed)
+    attributes:
+      - {name: measurement_id, dtype: string, required: true}
+      - {name: date, dtype: datetime, required: true}   # bucket (day)
+      - {name: minutes, dtype: int, required: true}
+      - {name: scope, dtype: string, required: false}   # day|shift
+      - {name: shift_id, dtype: string, required: false}
+  - name: ResourcePerson
+    description: Individual worker as a resource
+    attributes:
+      - {name: person_id, dtype: string, required: true}
+      - {name: name, dtype: string, required: false}
+relation_types:
+  - {name: HAS_PHASE, from_type: Project, to_type: Phase, directed: true, cardinality: 1-many}
+  - {name: HAS_TASK, from_type: Phase, to_type: Task, directed: true, cardinality: 1-many}
+  - {name: INSTANCE_OF, from_type: Task, to_type: TaskType, directed: true, cardinality: many-1}
+  - {name: LOCATED_IN, from_type: Task, to_type: Area, directed: true, cardinality: many-1}
+  - {name: USES_RESOURCE, from_type: Task, to_type: Resource, directed: true, cardinality: many-many, properties: [{name: qty, dtype: float}]}
+  - {name: DEPENDS_ON, from_type: Task, to_type: Task, directed: true, cardinality: many-many, properties: [{name: type, dtype: string}]}
+  - {name: HAS_RISK, from_type: Task, to_type: Risk, directed: true, cardinality: 1-many}
+  - {name: CAUSED_DELAY, from_type: DelayEvent, to_type: Task, directed: true, cardinality: many-1, properties: [{name: minutes, dtype: int}]}
+  - {name: RELATED_TO_WEATHER, from_type: DelayEvent, to_type: Weather, directed: true, cardinality: many-1}
+  - {name: SUBAREA_OF,        from_type: WorkArea,      to_type: Area,        directed: true, cardinality: many-1}
+  - {name: WORKS_IN,          from_type: Task,          to_type: WorkArea,    directed: true, cardinality: many-many,
+     properties: [{name: planned_start, dtype: datetime}, {name: planned_end, dtype: datetime}]}
+  - {name: PRESENCE_OF,       from_type: PresenceEvent, to_type: Resource,    directed: true, cardinality: many-1}
+  - {name: ZONE_EVENT_OF,     from_type: ZoneEvent,     to_type: Resource,    directed: true, cardinality: many-1}
+  - {name: IN_WORKAREA,       from_type: ZoneEvent,     to_type: WorkArea,    directed: true, cardinality: many-1}
+  - {name: DWELL_OF,          from_type: DwellMeasurement, to_type: Resource, directed: true, cardinality: many-1}
+  - {name: DWELL_IN,          from_type: DwellMeasurement, to_type: WorkArea, directed: true, cardinality: many-1}
+  - {name: DWELL_ON_TASK,     from_type: DwellMeasurement, to_type: Task,     directed: true, cardinality: many-1}   # optional: attribute dwell to a task if known
+  - {name: IS_PERSON,         from_type: ResourcePerson, to_type: Resource,   directed: true, cardinality: many-1}
+rules:
+  - {name: TaskMustHaveType, if_expr: "Task exists", then_expr: "INSTANCE_OF(Task,TaskType) required", severity: error}
+  - {name: TaskSingleArea, if_expr: "Task LOCATED_IN Area", then_expr: "Cardinality(Task,LOCATED_IN,Area) == many-1", severity: error}
+  - {name: DependsOnlyWithinProject, if_expr: "Task DEPENDS_ON Task", then_expr: "Both tasks must belong to same Project", severity: error}
+  - {name: NoResourceOnPhase, if_expr: "Phase USES_RESOURCE Resource", then_expr: "DISALLOW", severity: error}
+  - {name: DelayMustTargetTask, if_expr: "DelayEvent CAUSED_DELAY ?", then_expr: "Target must be Task", severity: error}
+  - {name: TaskTypeDependencies, if_expr: "TaskType rules", then_expr: "# FORMWORK depends_on REBAR (fs)\n# REBAR depends_on CONC_POUR (ss/ff)\n# CONC_CURING depends_on CONC_POUR (fs)", severity: warn}
+  - {name: WorkAreaHierarchy, if_expr: "WorkArea SUBAREA_OF Area", then_expr: "Cardinality(WorkArea,SUBAREA_OF,Area) == many-1", severity: error}
+  - {name: OneOpenZoneEvent, if_expr: "ZoneEvent(kind='enter'|'exit') for (Resource,WorkArea)", then_expr: "No two consecutive 'enter' without 'exit'; no negative dwell", severity: error}
+  - {name: DwellBucketUnique, if_expr: "DwellMeasurement DWELL_OF Resource AND DWELL_IN WorkArea", then_expr: "Unique(Resource,WorkArea,date,scope,shift_id)", severity: error}
+  - {name: TaskWorkAreaOptionalButConsistent, if_expr: "Task WORKS_IN WorkArea", then_expr: "Task LOCATED_IN Area and WorkArea SUBAREA_OF Area must align", severity: warn}
+  - {name: PresenceVsDwell, if_expr: "PresenceEvent and DwellMeasurement on same date", then_expr: "Dwell minutes <= on-site minutes (derived from presence-in/out)", severity: warn}
+notes: |
+  v0.2 Construction Ontology – minimal, anti-bloat, with TaskType exemplars.
+  v0.3 Construction Ontology – added WorkArea, PresenceEvent, ZoneEvent, DwellMeasurement, ResourcePerson.

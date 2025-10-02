@@ -1,0 +1,222 @@
+nodes:
+- id: P1
+  type: Project
+  label: Project Alpha
+- id: PH1
+  type: Phase
+  label: Foundation
+- id: PH2
+  type: Phase
+  label: Superstructure
+- id: TT_REBAR
+  type: TaskType
+  label: Rebar (code=REBAR)
+- id: TT_FORMWORK
+  type: TaskType
+  label: Formwork (code=FORMWORK)
+- id: TT_CONC_POUR
+  type: TaskType
+  label: Concrete Pour (code=CONC_POUR)
+- id: TT_CONC_CURING
+  type: TaskType
+  label: Concrete Curing (code=CONC_CURING)
+- id: T1
+  type: Task
+  label: Rebar S3
+- id: T2
+  type: Task
+  label: Formwork S3
+- id: T3
+  type: Task
+  label: Concrete Pour S3
+- id: T4
+  type: Task
+  label: Curing S3
+- id: A_S3
+  type: Area
+  label: Section S3
+- id: R_CREW_REBAR
+  type: Resource
+  label: Crew Rebar
+- id: R_CREW_FORM
+  type: Resource
+  label: Crew Formwork
+- id: R_PUMP
+  type: Resource
+  label: Concrete Pump
+- id: RK1
+  type: Risk
+  label: Safety risk (wet surface)
+- id: RK2
+  type: Risk
+  label: Schedule risk (pump availability)
+- id: D1
+  type: DelayEvent
+  label: Pump breakdown 2025-09-30
+- id: W1
+  type: Weather
+  label: Rain 2025-09-30
+node_attrs:
+  P1:
+    project_id: P1
+    name: Project Alpha
+  PH1:
+    phase_id: PH1
+    name: Foundation
+  PH2:
+    phase_id: PH2
+    name: Superstructure
+  T1:
+    task_id: T1
+    name: Rebar S3
+    status: planned
+    planned_start: '2025-09-28'
+    planned_end: '2025-09-29'
+  T2:
+    task_id: T2
+    name: Formwork S3
+    status: planned
+    planned_start: '2025-09-30'
+    planned_end: '2025-10-01'
+  T3:
+    task_id: T3
+    name: Concrete Pour S3
+    status: planned
+    planned_start: '2025-10-02'
+    planned_end: '2025-10-02'
+  T4:
+    task_id: T4
+    name: Curing S3
+    status: planned
+    planned_start: '2025-10-03'
+    planned_end: '2025-10-07'
+  A_S3:
+    area_id: A_S3
+    name: Section S3
+  R_PUMP:
+    resource_id: R_PUMP
+    type: equipment
+    name: Concrete Pump
+  R_CREW_REBAR:
+    resource_id: R_CREW_REBAR
+    type: crew
+    name: Rebar Crew
+  R_CREW_FORM:
+    resource_id: R_CREW_FORM
+    type: crew
+    name: Formwork Crew
+  RK1:
+    risk_id: RK1
+    category: safety
+    severity: '2'
+  RK2:
+    risk_id: RK2
+    category: schedule
+    severity: '3'
+  D1:
+    event_id: D1
+    ts: '2025-09-30T09:30:00Z'
+    cause: Pump hydraulic failure
+  W1:
+    date: '2025-09-30'
+    site: Alpha
+    condition: rain
+  TT_REBAR:
+    code: REBAR
+    name: Rebar
+  TT_FORMWORK:
+    code: FORMWORK
+    name: Formwork
+  TT_CONC_POUR:
+    code: CONC_POUR
+    name: Concrete Pour
+  TT_CONC_CURING:
+    code: CONC_CURING
+    name: Concrete Curing
+edges:
+- type: HAS_PHASE
+  src: P1
+  dst: PH1
+- type: HAS_PHASE
+  src: P1
+  dst: PH2
+- type: HAS_TASK
+  src: PH1
+  dst: T1
+- type: HAS_TASK
+  src: PH1
+  dst: T2
+- type: HAS_TASK
+  src: PH1
+  dst: T3
+- type: HAS_TASK
+  src: PH1
+  dst: T4
+- type: INSTANCE_OF
+  src: T1
+  dst: TT_REBAR
+- type: INSTANCE_OF
+  src: T2
+  dst: TT_FORMWORK
+- type: INSTANCE_OF
+  src: T3
+  dst: TT_CONC_POUR
+- type: INSTANCE_OF
+  src: T4
+  dst: TT_CONC_CURING
+- type: LOCATED_IN
+  src: T1
+  dst: A_S3
+- type: LOCATED_IN
+  src: T2
+  dst: A_S3
+- type: LOCATED_IN
+  src: T3
+  dst: A_S3
+- type: LOCATED_IN
+  src: T4
+  dst: A_S3
+- type: DEPENDS_ON
+  src: T2
+  dst: T1
+  properties:
+    type: fs
+- type: DEPENDS_ON
+  src: T3
+  dst: T2
+  properties:
+    type: fs
+- type: DEPENDS_ON
+  src: T4
+  dst: T3
+  properties:
+    type: fs
+- type: USES_RESOURCE
+  src: T1
+  dst: R_CREW_REBAR
+  properties:
+    qty: 5
+- type: USES_RESOURCE
+  src: T2
+  dst: R_CREW_FORM
+  properties:
+    qty: 4
+- type: USES_RESOURCE
+  src: T3
+  dst: R_PUMP
+  properties:
+    qty: 1
+- type: HAS_RISK
+  src: T2
+  dst: RK1
+- type: HAS_RISK
+  src: T3
+  dst: RK2
+- type: CAUSED_DELAY
+  src: D1
+  dst: T3
+  properties:
+    minutes: 120
+- type: RELATED_TO_WEATHER
+  src: D1
+  dst: W1

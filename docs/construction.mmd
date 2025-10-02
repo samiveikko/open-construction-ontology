@@ -1,0 +1,113 @@
+%% Mermaid class diagram
+classDiagram
+  class Project {
+    string project_id*
+    string name*
+    datetime start_date
+    datetime end_date
+  }
+  class Phase {
+    string phase_id*
+    string name*
+  }
+  class TaskType {
+    string code*
+    string name*
+    float default_duration_days
+  }
+  class Task {
+    string task_id*
+    string name*
+    string status
+    datetime planned_start
+    datetime planned_end
+    datetime actual_start
+    datetime actual_end
+  }
+  class Resource {
+    string resource_id*
+    string type*
+    string name*
+  }
+  class Area {
+    string area_id*
+    string name*
+  }
+  class Risk {
+    string risk_id*
+    string category*
+    int severity
+  }
+  class DelayEvent {
+    string event_id*
+    datetime ts*
+    string cause
+  }
+  class Weather {
+    datetime date*
+    string site
+    string condition
+  }
+  class WorkArea {
+    string workarea_id*
+    string name*
+    string parent_area_id
+  }
+  class PresenceEvent {
+    string event_id*
+    datetime ts*
+    string source
+  }
+  class ZoneEvent {
+    string event_id*
+    datetime ts*
+    string kind*
+    float confidence
+  }
+  class DwellMeasurement {
+    string measurement_id*
+    datetime date*
+    int minutes*
+    string scope
+    string shift_id
+  }
+  class ResourcePerson {
+    string person_id*
+    string name
+  }
+  Project --> "HAS_PHASE
+1-many" Phase
+  Phase --> "HAS_TASK
+1-many" Task
+  Task --> "INSTANCE_OF
+many-1" TaskType
+  Task --> "LOCATED_IN
+many-1" Area
+  Task --> "USES_RESOURCE
+many-many" Resource
+  Task --> "DEPENDS_ON
+many-many" Task
+  Task --> "HAS_RISK
+1-many" Risk
+  DelayEvent --> "CAUSED_DELAY
+many-1" Task
+  DelayEvent --> "RELATED_TO_WEATHER
+many-1" Weather
+  WorkArea --> "SUBAREA_OF
+many-1" Area
+  Task --> "WORKS_IN
+many-many" WorkArea
+  PresenceEvent --> "PRESENCE_OF
+many-1" Resource
+  ZoneEvent --> "ZONE_EVENT_OF
+many-1" Resource
+  ZoneEvent --> "IN_WORKAREA
+many-1" WorkArea
+  DwellMeasurement --> "DWELL_OF
+many-1" Resource
+  DwellMeasurement --> "DWELL_IN
+many-1" WorkArea
+  DwellMeasurement --> "DWELL_ON_TASK
+many-1" Task
+  ResourcePerson --> "IS_PERSON
+many-1" Resource
